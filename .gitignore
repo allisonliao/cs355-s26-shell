@@ -1,0 +1,12 @@
+*.o
+*.so
+test_parser
+microcat
+shell
+shell01
+shell02
+shell03
+mpm
+~*
+*.swp
+*.swo

@@ -1,49 +1,56 @@
+#include <fcntl.h>
 #include <stdio.h>
-#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 int main(int argc, char** argv) {
-  FILE* file;
+  int fd;
   if (argc == 1) {
     // take piped file input
-    file = stdin;
-
-  } else if ((file = fopen(argv[1], "r"))) {
-    // multiple inputs from args that are files
-    argv++;
-    while (*argv) {
-      file = fopen(*argv++, "r");
-      if (!file) { 
-        printf("couldn't open file\n");
-        return 1;
-      }
-
-      char curr[128];
-      while ((fgets(curr, 128, file)) != NULL) {
-        printf("%s", curr);
-      }
-      fclose(file);
-    }
-    return 0;
+    fd = 0;
   } else {
-    // take text input from stdin
-    argv++;  // skip program call
-    while (*argv) {
-      printf("%s ", *argv);
-      argv++;
-    }
-    return 0;
-  }
+    // multiple inputs from args that are files
+    fd = open(argv[1], O_RDONLY);
+    argv++;
+    if (fd != -1) {
+      while (*argv) {
+        fd = open(*argv++, O_RDONLY);
+        if (fd == -1) {
+          write(STDERR_FILENO, "couldn't open file\n", 19);
+          return 1;
+        }
 
-  if (!file) {
-    printf("couldn't open file2\n");
-    return 1;
+        char curr[128];
+        ssize_t bytes_read;
+        while ((bytes_read = read(fd, curr, sizeof(curr))) > 0) {
+          write(STDOUT_FILENO, curr, bytes_read);
+        }
+        close(fd);
+      }
+
+      return 0;
+    } else {
+      // take text input from stdin
+      argv++;  // skip program call
+      while (*argv) {
+        size_t len = strlen(*argv);
+        write(STDOUT_FILENO, *argv, len);
+        write(STDOUT_FILENO, " ", 1);
+        argv++;
+      }
+      return 0;
+    }
   }
 
   char curr[128];
-  while ((fgets(curr, 128, file)) != NULL) {
-    printf("%s", curr);
+  ssize_t bytes_read;
+  while ((bytes_read = read(fd, curr, sizeof(curr))) > 0) {
+    write(STDOUT_FILENO, curr, bytes_read);
   }
 
-  fclose(file);
+  if (fd != STDIN_FILENO) {
+    close(fd);
+  }
+
   return 0;
 }

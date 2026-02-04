@@ -1,3 +1,11 @@
+/**
+ * Implementation of simple shell, spawning children to handle terminal
+ * commands.
+ *
+ * @author Allison Liao
+ * @date February 4, 2026
+ */
+
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>
@@ -5,6 +13,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
 #include "parser.c"
 
 #define ANSI_COLOR_CAT    "\x1b[38;5;208m"

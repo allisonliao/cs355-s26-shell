@@ -1,3 +1,10 @@
+/**
+ * Recreation of cat function that works on multiple inputs, including piping.
+ *
+ * @author Allison Liao
+ * @date February 4, 2026
+ */
+
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>

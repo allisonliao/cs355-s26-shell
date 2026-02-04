@@ -1,3 +1,10 @@
+/**
+ * Parses commands into custom data structure, specifying file redirects.
+ *
+ * @author Allison Liao
+ * @date February 4, 2026
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

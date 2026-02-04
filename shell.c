@@ -39,6 +39,7 @@ int main() {
       struct Cmd cmd;
       fill(&cmd, line);
       if (strcmp(cmd.cmd1argv[0], "exit") == 0) {
+        free(line);
         return 0;
       }
       pid_t pid = fork();
@@ -63,6 +64,7 @@ int main() {
         }
       }
     }
+    free(line);
   }
   return 0;
 }

@@ -29,8 +29,8 @@ int main() {
   char prompt[PATH_MAX * 2];
   strcpy(prompt, cwd);
   strcat(prompt, " 🦭.. ");
-  snprintf(prompt, sizeof(prompt), 
-            ANSI_COLOR_PROMPT "%s 🦭.. " ANSI_COLOR_INPUT, cwd);
+  snprintf(prompt, sizeof(prompt),
+           ANSI_COLOR_PROMPT "%s 🦭.. " ANSI_COLOR_INPUT, cwd);
 
   while ((line = readline(prompt)) != NULL) {
     printf(ANSI_COLOR_INPUT);

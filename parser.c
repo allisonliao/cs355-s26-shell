@@ -10,13 +10,13 @@ struct Cmd {
 };
 
 // helper function to check if token is a redirect operator
-int is_redirect(const char* token) {
+int isRedirect(const char* token) {
   return (strcmp(token, "<") == 0 || strcmp(token, ">") == 0 ||
           strcmp(token, "1>") == 0 || strcmp(token, "2>") == 0);
 }
 
 // helper function to parse a command and fill argv and fds
-int parse_command(char* cmd_str, char*** argv, char* fds[3]) {
+int parseCommand(char* cmd_str, char*** argv, char* fds[3]) {
   char* temp_str = strdup(cmd_str);  // to avoid modifying cmd_str
   if (!temp_str) return 1;
 
@@ -24,7 +24,7 @@ int parse_command(char* cmd_str, char*** argv, char* fds[3]) {
   int count = 0;
   char* token = strtok(temp_str, " \t\n");
   while (token) {
-    if (is_redirect(token)) {
+    if (isRedirect(token)) {
       // skip redirect + filename
       token = strtok(NULL, " \t\n");
       if (token) token = strtok(NULL, " \t\n");
@@ -109,13 +109,13 @@ int fill(struct Cmd* cmd, char* line) {
     first[first_len] = '\0';
     strcpy(second, idx + 1);
 
-    if (parse_command(first, &cmd->cmd1argv, cmd->cmd1_fds) != 0) {
+    if (parseCommand(first, &cmd->cmd1argv, cmd->cmd1_fds) != 0) {
       free(first);
       free(second);
       return 1;
     }
 
-    if (parse_command(second, &cmd->cmd2argv, cmd->cmd2_fds) != 0) {
+    if (parseCommand(second, &cmd->cmd2argv, cmd->cmd2_fds) != 0) {
       free(first);
       free(second);
       return 1;
@@ -126,7 +126,7 @@ int fill(struct Cmd* cmd, char* line) {
   } else {
     char* line_copy = strdup(line);
     if (!line_copy) return 1;
-    if (parse_command(line_copy, &cmd->cmd1argv, cmd->cmd1_fds) != 0) {
+    if (parseCommand(line_copy, &cmd->cmd1argv, cmd->cmd1_fds) != 0) {
       free(line_copy);
       return 1;
     }
@@ -136,7 +136,7 @@ int fill(struct Cmd* cmd, char* line) {
 }
 
 // helper function to free cmd
-void free_cmd(struct Cmd* cmd) {
+void freeCmd(struct Cmd* cmd) {
   if (cmd->cmd1argv) {
     for (int i = 0; cmd->cmd1argv[i] != NULL; i++) {
       free(cmd->cmd1argv[i]);
@@ -158,7 +158,7 @@ void free_cmd(struct Cmd* cmd) {
 }
 
 // print function for testing
-void print_cmd(struct Cmd* cmd) {
+void printCmd(struct Cmd* cmd) {
   printf("cmd1_args: [");
   if (cmd->cmd1argv) {
     for (int i = 0; cmd->cmd1argv[i] != NULL; i++) {
@@ -194,32 +194,32 @@ void print_cmd(struct Cmd* cmd) {
 //   printf("Test 1: ls -l\n");
 //   char test1[] = "ls -l";
 //   fill(&cmd, test1);
-//   print_cmd(&cmd);
-//   free_cmd(&cmd);
+//   printCmd(&cmd);
+//   freeCmd(&cmd);
 //   printf("\n---\n\n");
 
 //   // Test 2: Pipe only
 //   printf("Test 2: ls | sort\n");
 //   char test2[] = "ls | sort";
 //   fill(&cmd, test2);
-//   print_cmd(&cmd);
-//   free_cmd(&cmd);
+//   printCmd(&cmd);
+//   freeCmd(&cmd);
 //   printf("\n---\n\n");
 
 //   // Test 3: Redirects only
 //   printf("Test 3: ls -l 1> out.txt 2> error.txt\n");
 //   char test3[] = "ls -l 1> out.txt 2> error.txt";
 //   fill(&cmd, test3);
-//   print_cmd(&cmd);
-//   free_cmd(&cmd);
+//   printCmd(&cmd);
+//   freeCmd(&cmd);
 //   printf("\n---\n\n");
 
 //   // Test 4: Combined
 //   printf("Test 4: grep -i blah < input.txt | sort 1> output.txt\n");
 //   char test4[] = "grep -i blah < input.txt | sort 1> output.txt";
 //   fill(&cmd, test4);
-//   print_cmd(&cmd);
-//   free_cmd(&cmd);
+//   printCmd(&cmd);
+//   freeCmd(&cmd);
 
 //   return 0;
 // }

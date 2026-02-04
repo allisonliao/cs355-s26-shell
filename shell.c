@@ -6,6 +6,7 @@
  * @date February 4, 2026
  */
 
+#include <fcntl.h>
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>
@@ -52,24 +53,93 @@ int main() {
         free(line);
         return 0;
       }
-      pid_t pid = fork();
-      if (pid == 0) {
-        if (execvp(cmd.cmd1argv[0], cmd.cmd1argv) == -1) {
-          printf(ANSI_COLOR_ERROR "command not found 🐴\n" ANSI_COLOR_PROMPT);
+      if (cmd.cmd2argv) {
+        // there is a piped command
+        int pipefd[2];
+        pipe(pipefd);
+        if (fork() == 0) {
+          // child process
+          dup2(pipefd[1], 1);
+          close(pipefd[0]);
+          close(pipefd[1]);
+          if (cmd.cmd1_fds[0]) {
+            int fd = open(cmd.cmd1_fds[0], O_RDONLY);
+            dup2(fd, 0);
+            close(fd);
+          }
+          if (cmd.cmd1_fds[2]) {
+            // stderr redirect
+            int fd = open(cmd.cmd1_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            dup2(fd, 2);
+            close(fd);
+          }
+          execvp(cmd.cmd1argv[0], cmd.cmd1argv);
           exit(1);
         }
-        exit(0);
-      } else if (pid > 0) {
-        int status;
-        waitpid(pid, &status, 0);
 
-        if (WIFSIGNALED(status)) {
-          int signal = WTERMSIG(status);
-          printf(ANSI_COLOR_ERROR
-                 "abnormal termination: %s 🐴\n" ANSI_COLOR_PROMPT,
-                 strsignal(signal));
-          if (WCOREDUMP(status)) {
-            printf("core dumped\n");
+        if (fork() == 0) {
+          dup2(pipefd[0], 0);
+          close(pipefd[0]);
+          close(pipefd[1]);
+          if (cmd.cmd2_fds[1]) {
+            // stdout redirect
+            int fd = open(cmd.cmd2_fds[1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            dup2(fd, 1);
+            close(fd);
+          }
+          if (cmd.cmd2_fds[2]) {
+            // stderr redirect
+            int fd = open(cmd.cmd2_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            dup2(fd, 2);
+            close(fd);
+          }
+          execvp(cmd.cmd2argv[0], cmd.cmd2argv);
+          exit(1);
+        }
+        close(pipefd[0]);
+        close(pipefd[1]);
+        wait(NULL);
+        wait(NULL);
+        // freecmd(&cmd);
+      } else {
+        pid_t pid = fork();
+        if (pid == 0) {
+          // child process
+          if (cmd.cmd1_fds[0]) {
+            // stdin redirect
+            int fd = open(cmd.cmd1_fds[0], O_RDONLY);
+            dup2(fd, STDIN_FILENO);
+            close(fd);
+          }
+          if (cmd.cmd1_fds[1]) {
+            // stdout redirect
+            int fd = open(cmd.cmd1_fds[1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            dup2(fd, STDOUT_FILENO);
+            close(fd);
+          }
+          if (cmd.cmd1_fds[2]) {
+            // stderr redirect
+            int fd = open(cmd.cmd1_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            dup2(fd, STDERR_FILENO);
+            close(fd);
+          }
+          if (execvp(cmd.cmd1argv[0], cmd.cmd1argv) == -1) {
+            printf(ANSI_COLOR_ERROR "command not found 🐴\n" ANSI_COLOR_PROMPT);
+            exit(1);
+          }
+          exit(0);
+        } else if (pid > 0) {
+          int status;
+          waitpid(pid, &status, 0);
+
+          if (WIFSIGNALED(status)) {
+            int signal = WTERMSIG(status);
+            printf(ANSI_COLOR_ERROR
+                   "abnormal termination: %s 🐴\n" ANSI_COLOR_PROMPT,
+                   strsignal(signal));
+            if (WCOREDUMP(status)) {
+              printf("core dumped\n");
+            }
           }
         }
       }

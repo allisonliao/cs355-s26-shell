@@ -48,6 +48,7 @@ int main() {
       struct cmd cmd;
       fill(&cmd, line);
       if (strcmp(cmd.cmd1argv[0], "exit") == 0) {
+        freecmd(&cmd);
         free(line);
         return 0;
       }
@@ -72,6 +73,7 @@ int main() {
           }
         }
       }
+      freecmd(&cmd);
     }
     free(line);
   }

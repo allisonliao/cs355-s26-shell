@@ -1,6 +1,6 @@
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 struct Cmd {
   char** cmd1argv;
@@ -36,8 +36,8 @@ int parse_command(char* cmd_str, char*** argv, char* fds[3]) {
   free(temp_str);
 
   // allocate argv array
-  *argv = (char **)malloc((count + 1) * sizeof(char*));
-  if (!argv) return 1;
+  *argv = (char**)malloc((count + 1) * sizeof(char*));
+  if (!*argv) return 1;
 
   int ind = 0;
   token = strtok(cmd_str, " \t\n");
@@ -46,26 +46,26 @@ int parse_command(char* cmd_str, char*** argv, char* fds[3]) {
       // input redirect
       token = strtok(NULL, " \t\n");
       if (token) {
-        fds[0] = (char *)malloc(strlen(token) + 1);
+        fds[0] = (char*)malloc(strlen(token) + 1);
         if (fds[0]) strcpy(fds[0], token);
       }
     } else if (strcmp(token, ">") == 0 || strcmp(token, "1>") == 0) {
       // output redirect
       token = strtok(NULL, " \t\n");
       if (token) {
-        fds[1] = (char *)malloc(strlen(token) + 1);
+        fds[1] = (char*)malloc(strlen(token) + 1);
         if (fds[1]) strcpy(fds[1], token);
       }
     } else if (strcmp(token, "2>") == 0) {
       // error redirect
       token = strtok(NULL, " \t\n");
       if (token) {
-        fds[2] = (char *)malloc(strlen(token) + 1);
+        fds[2] = (char*)malloc(strlen(token) + 1);
         if (fds[2]) strcpy(fds[2], token);
       }
     } else {
       // no redirect
-      (*argv)[ind] = (char *)malloc(strlen(token) + 1);
+      (*argv)[ind] = (char*)malloc(strlen(token) + 1);
       if (!(*argv)[ind]) return 1;
 
       strcpy((*argv)[ind], token);
@@ -95,8 +95,8 @@ int fill(struct Cmd* cmd, char* line) {
     size_t first_len = idx - line;
     size_t second_len = strlen(idx + 1);
 
-    char* first = (char *)malloc(first_len + 1);
-    char* second = (char *)malloc(second_len + 1);
+    char* first = (char*)malloc(first_len + 1);
+    char* second = (char*)malloc(second_len + 1);
 
     if (!first || !second) {
       // allocation failure

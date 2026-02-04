@@ -45,7 +45,7 @@ int main() {
     printf(ANSI_COLOR_INPUT);
     if (strlen(line) != 0) {
       add_history(line);
-      struct Cmd cmd;
+      struct cmd cmd;
       fill(&cmd, line);
       if (strcmp(cmd.cmd1argv[0], "exit") == 0) {
         free(line);

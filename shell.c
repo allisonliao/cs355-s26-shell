@@ -59,18 +59,18 @@ int main() {
         pipe(pipefd);
         if (fork() == 0) {
           // child process
-          dup2(pipefd[1], 1);
+          dup2(pipefd[1], 1); // stdout -> pipe out
           close(pipefd[0]);
           close(pipefd[1]);
           if (cmd.cmd1_fds[0]) {
             int fd = open(cmd.cmd1_fds[0], O_RDONLY);
-            dup2(fd, 0);
+            dup2(fd, 0); // stdin -> input file
             close(fd);
           }
           if (cmd.cmd1_fds[2]) {
             // stderr redirect
             int fd = open(cmd.cmd1_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, 2);
+            dup2(fd, 2); // stderr -> error file
             close(fd);
           }
           execvp(cmd.cmd1argv[0], cmd.cmd1argv);
@@ -100,7 +100,6 @@ int main() {
         close(pipefd[1]);
         wait(NULL);
         wait(NULL);
-        // freecmd(&cmd);
       } else {
         pid_t pid = fork();
         if (pid == 0) {

@@ -53,24 +53,57 @@ int main() {
         free(line);
         return 0;
       }
+      if (strcmp(cmd.cmd1argv[0], "cd") == 0) {
+        if (chdir(cmd.cmd1argv[1]) != 0) {
+          perror("chdir failed");
+        } else {
+          getcwd(cwd, sizeof(cwd));
+          snprintf(prompt, sizeof(prompt),
+                   ANSI_COLOR_PROMPT "%s 🦭.. " ANSI_COLOR_INPUT, cwd);
+        }
+        freecmd(&cmd);
+        free(line);
+        continue;
+      }
+
+      // set cmd 1 streams
+      int istream1 = STDIN_FILENO;
+      int ostream1 = STDOUT_FILENO;
+      int estream1 = STDERR_FILENO;
+
+      istream1 ? cmd.cmd1_fds[0] : cmd.cmd1_fds[0]; // input
+      ostream1 ? cmd.cmd1_fds[1] : cmd.cmd1_fds[1]; // output
+      estream1 ? cmd.cmd1_fds[2] : cmd.cmd1_fds[2]; // error
+
       if (cmd.cmd2argv) {
-        // there is a piped command
+        // there is a second (piped) command
         int pipefd[2];
         pipe(pipefd);
+
+        // set cmd 2 
+        int istream2 = STDIN_FILENO;
+        int ostream2 = STDOUT_FILENO;
+        int estream2 = STDERR_FILENO;
+
+        istream2 ? cmd.cmd2_fds[0] : cmd.cmd2_fds[0]; // input
+        ostream2 ? cmd.cmd2_fds[1] : cmd.cmd2_fds[1]; // output
+        estream2 ? cmd.cmd2_fds[2] : cmd.cmd2_fds[2]; // error
+
+
         if (fork() == 0) {
           // child process
-          dup2(pipefd[1], 1); // stdout -> pipe out
+          dup2(pipefd[1], 1);  // stdout -> pipe out
           close(pipefd[0]);
           close(pipefd[1]);
           if (cmd.cmd1_fds[0]) {
             int fd = open(cmd.cmd1_fds[0], O_RDONLY);
-            dup2(fd, 0); // stdin -> input file
+            dup2(fd, istream1);  // stdin -> input file
             close(fd);
           }
           if (cmd.cmd1_fds[2]) {
             // stderr redirect
             int fd = open(cmd.cmd1_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, 2); // stderr -> error file
+            dup2(fd, estream1);  // stderr -> error file
             close(fd);
           }
           execvp(cmd.cmd1argv[0], cmd.cmd1argv);
@@ -84,13 +117,13 @@ int main() {
           if (cmd.cmd2_fds[1]) {
             // stdout redirect
             int fd = open(cmd.cmd2_fds[1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, 1);
+            dup2(fd, ostream2);
             close(fd);
           }
           if (cmd.cmd2_fds[2]) {
             // stderr redirect
             int fd = open(cmd.cmd2_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, 2);
+            dup2(fd, estream2);
             close(fd);
           }
           execvp(cmd.cmd2argv[0], cmd.cmd2argv);
@@ -107,19 +140,19 @@ int main() {
           if (cmd.cmd1_fds[0]) {
             // stdin redirect
             int fd = open(cmd.cmd1_fds[0], O_RDONLY);
-            dup2(fd, STDIN_FILENO);
+            dup2(fd, istream1);
             close(fd);
           }
           if (cmd.cmd1_fds[1]) {
             // stdout redirect
             int fd = open(cmd.cmd1_fds[1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, STDOUT_FILENO);
+            dup2(fd, ostream1);
             close(fd);
           }
           if (cmd.cmd1_fds[2]) {
             // stderr redirect
             int fd = open(cmd.cmd1_fds[2], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            dup2(fd, STDERR_FILENO);
+            dup2(fd, estream1);
             close(fd);
           }
           if (execvp(cmd.cmd1argv[0], cmd.cmd1argv) == -1) {

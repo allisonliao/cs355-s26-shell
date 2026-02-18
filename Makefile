@@ -9,7 +9,7 @@ INCLUDE_DIR=-I.
 all: $(CEXES) libparser.so
 
 % :: %.c libparser.so
-	$(CC) $(FLAGS) $(INCLUDE_DIR) $(LIB_DIR) -Wl,-rpath=. $< -o $@ -lreadline -lparser
+	$(CC) $(FLAGS) $(INCLUDE_DIR) $(LIB_DIR) -Wl,-rpath,. $< -o $@ -lreadline -lparser
 
 libparser.so : libparser.c
 	$(CC) $(FLAGS) $(INCLUDES) -fPIC -c $< -o libparser.o

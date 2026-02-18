@@ -17,6 +17,8 @@ struct cmd {
   char** cmd2argv;
   char* cmd1_fds[3];
   char* cmd2_fds[3];
+
+  int bg;
 };
 
 /**
@@ -105,6 +107,14 @@ int parseCommand(char* cmdString, char*** argv, char* fds[3]) {
  * @return 0 on success
  */
 int fill(struct cmd* cmd, char* line) {
+  int background = 0;
+  size_t len = strlen(line);
+  if (len > 0 && line[len - 1] == '&') {
+    background = 1;
+    line[len - 1] = '\0'; 
+  }
+  cmd->bg = background;
+
   // initialize to NULL
   cmd->cmd1argv = NULL;
   cmd->cmd2argv = NULL;
